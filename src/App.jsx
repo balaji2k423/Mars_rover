@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Rocket, Target, Mountain, Zap } from 'lucide-react';
+import { Rocket, Target, Zap } from 'lucide-react';
 
 const MarsRoverGame = () => {
   const [gridWidth, setGridWidth] = useState(10);
@@ -15,15 +15,10 @@ const MarsRoverGame = () => {
   const [gameStarted, setGameStarted] = useState(false);
   const [targetX, setTargetX] = useState(null);
   const [targetY, setTargetY] = useState(null);
-  const [obstacles, setObstacles] = useState([]);
   const [score, setScore] = useState(0);
 
   const isValidPosition = (x, y) => {
     return x >= 0 && x < gridWidth && y >= 0 && y < gridHeight;
-  };
-
-  const isObstacle = (x, y) => {
-    return obstacles.some(obs => obs.x === x && obs.y === y);
   };
 
   const startGame = () => {
@@ -41,20 +36,6 @@ const MarsRoverGame = () => {
     } while (tx === startX && ty === startY);
     setTargetX(tx);
     setTargetY(ty);
-    
-    // Generate random obstacles
-    const newObstacles = [];
-    const numObstacles = Math.floor((gridWidth * gridHeight) * 0.1);
-    for (let i = 0; i < numObstacles; i++) {
-      let ox, oy;
-      do {
-        ox = Math.floor(Math.random() * gridWidth);
-        oy = Math.floor(Math.random() * gridHeight);
-      } while ((ox === startX && oy === startY) || (ox === tx && oy === ty) || 
-               newObstacles.some(o => o.x === ox && o.y === oy));
-      newObstacles.push({ x: ox, y: oy });
-    }
-    setObstacles(newObstacles);
   };
 
   const executeCommands = () => {
@@ -88,9 +69,6 @@ const MarsRoverGame = () => {
 
       if (!isValidPosition(newX, newY)) {
         log.push({ cmd, x, y, valid: false, msg: 'Out of bounds!' });
-        validMoves = false;
-      } else if (isObstacle(newX, newY)) {
-        log.push({ cmd, x, y, valid: false, msg: 'Obstacle hit!' });
         validMoves = false;
       } else {
         x = newX;
@@ -225,7 +203,6 @@ const MarsRoverGame = () => {
                       const x = colIdx;
                       const isRover = x === roverX && y === roverY;
                       const isTarget = x === targetX && y === targetY;
-                      const isObs = isObstacle(x, y);
 
                       return (
                         <div
@@ -235,15 +212,12 @@ const MarsRoverGame = () => {
                               ? 'bg-blue-500 border-blue-300 shadow-lg shadow-blue-500/50 scale-110'
                               : isTarget
                               ? 'bg-green-500 border-green-300 animate-pulse'
-                              : isObs
-                              ? 'bg-red-900 border-red-700'
                               : 'bg-orange-800 border-orange-700 hover:bg-orange-700'
                           }`}
                         >
                           {isRover && <Rocket className="w-6 h-6 text-white" />}
                           {isTarget && <Target className="w-6 h-6 text-white" />}
-                          {isObs && <Mountain className="w-6 h-6 text-red-300" />}
-                          {!isRover && !isTarget && !isObs && (
+                          {!isRover && !isTarget && (
                             <span className="text-xs text-orange-400">
                               {x},{y}
                             </span>
